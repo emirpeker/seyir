@@ -1,0 +1,58 @@
+[
+  {
+    "id": "heic0506a",
+    "cat": "M51",
+    "name": "Girdap Galaksisi",
+    "credit": "NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA)",
+    "url": "https://esahubble.org/images/heic0506a/"
+  },
+  {
+    "id": "opo0328a",
+    "cat": "M104",
+    "name": "Sombrero Galaksisi",
+    "credit": "NASA/ESA and The Hubble Heritage Team (STScI/AURA)",
+    "url": "https://esahubble.org/images/opo0328a/"
+  },
+  {
+    "id": "heic0615a",
+    "cat": "NGC 4038 / 4039",
+    "name": "Anten Galaksileri",
+    "credit": "Credit: NASA, ESA, and the Hubble Heritage Team (STScI/AURA)-ESA/Hubble Collaboration. Acknowledgement: B. Whitmore ( Space Telescope Science Institute) and James Long (ESA/Hubble).",
+    "url": "https://esahubble.org/images/heic0615a/"
+  },
+  {
+    "id": "heic0602a",
+    "cat": "M101",
+    "name": "Fırıldak Galaksisi",
+    "credit": "Image: European Space Agency & NASA\nAcknowledgements:\nProject Investigators for the original Hubble data: K.D. Kuntz (GSFC), F. Bresolin (University of Hawaii), J. Trauger (JPL), J. Mould (NOAO), and Y.-H. Chu (University of Illinois, Urbana)\nImage processing: Davide De Martin (ESA/Hubble)\nCFHT image: Canada-France-Hawaii Telescope/J.-C. Cuillandre/Coelum\nNOAO image: George Jacoby, Bruce Bohannan, Mark Hanna/NOAO/AURA/NSF",
+    "url": "https://esahubble.org/images/heic0602a/"
+  },
+  {
+    "id": "heic0604a",
+    "cat": "M82",
+    "name": "Puro Galaksisi",
+    "credit": "NASA, ESA and the Hubble Heritage Team (STScI/AURA). Acknowledgment: J. Gallagher (University of Wisconsin), M. Mountain (STScI) and P. Puxley (NSF).",
+    "url": "https://esahubble.org/images/heic0604a/"
+  },
+  {
+    "id": "heic1202a",
+    "cat": "NGC 1073",
+    "name": "NGC 1073",
+    "credit": "NASA & ESA",
+    "url": "https://esahubble.org/images/heic1202a/"
+  },
+  {
+    "id": "heic1107a",
+    "cat": "Arp 273",
+    "name": "Arp 273",
+    "credit": "NASA, ESA and the Hubble Heritage Team (STScI/AURA)",
+    "url": "https://esahubble.org/images/heic1107a/"
+  },
+  {
+    "id": "heic1305a",
+    "cat": "M77",
+    "name": "Messier 77",
+    "credit": "NASA, ESA & A. van der Hoeven",
+    "url": "https://esahubble.org/images/heic1305a/"
+  }
+]

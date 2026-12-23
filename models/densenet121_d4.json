@@ -1,0 +1,24 @@
+{
+  "model": "DenseNet121",
+  "trial": "D4",
+  "origin": "kaggle",
+  "device": "cuda",
+  "epoch": 10,
+  "validation": {
+    "accuracy": 0.8763157894736842,
+    "macro_precision": 0.8644537660958603,
+    "macro_recall": 0.8611196309421253,
+    "macro_f1": 0.8604226247562314,
+    "loss": 0.38920795690632404
+  },
+  "checkpoint_sha256": "13036db626182f4e620aad1dc7e97a6c9157048bd6252f0812e35ab91a2256a7",
+  "onnx_sha256": "e23bea699cebc4e7ffa6130e36adfd2ab1796684bffd579c2cb793ad6966a933",
+  "source": "https://www.kaggle.com/code/emirpeker/densenet121-ortak-sabit-bolunme/output?scriptVersionId=386860849",
+  "test": {
+    "n": 2661,
+    "correct": 2338,
+    "accuracy": 0.8786170612551673,
+    "macro_f1": 0.8555381954022868,
+    "same_as_kaggle": 2661
+  }
+}
