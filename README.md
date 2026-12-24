@@ -1,3 +1,5 @@
+[![Direkt dene](https://img.shields.io/badge/Direkt%20dene-176A5E?style=for-the-badge&logo=streamlit&logoColor=white)](https://seyir-galaksi.streamlit.app/)
+
 ![Seyir · Galaksi analizi](docs/seyir.svg)
 
 Seyir, bir galaksi fotoğrafını görünür biçimine göre on türle karşılaştırır. Kendi fotoğrafınızı yükleyebilir veya Hubble ve Galaxy10 DECaLS koleksiyonlarından 30 örnek üzerinde deneyebilirsiniz.
