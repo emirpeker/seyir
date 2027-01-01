@@ -50,6 +50,16 @@ Tam fotoğraf SDSS'nin geniş görüntülerinde 0°'de 16 hatayı düzeltti. Bu 
 
 ## Yeniden üretim
 
+### Galaksi kontrolü
+
+Yeni yüklemenin tamamı, tür tahmininden önce ayrı bir ikili sınıflandırıcıdan geçer. Sınıflandırıcı, [ImageNet ağırlıklı MobileNetV3 Small](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.mobilenet_v3_small.html) özellikleri üzerinde eğitilmiş doğrusal bir katmandır. Sonuç sıfırın altındaysa tür tahmini çalıştırılmaz. Galeri görüntüleri kaynakları bilindiği için doğrudan D4 ile değerlendirilir.
+
+Eğitimde 56 galaksi örneği ve 551 galaksi dışı örnek kullanıldı. Galaksiler SDSS, DECaLS ve Hubble kaynaklıdır. Diğer örnekler [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html), [scikit-image örnek fotoğrafları](https://scikit-image.org/docs/stable/api/skimage.data.html), ESA/Hubble gök cisimleri ve üretilen sentetik görüntülerden alındı.
+
+Son eğitimden ayrı örneklerde kontrol 27 galaksinin tamamını kabul etti. 400 CIFAR-10 görüntüsünü, beş günlük fotoğrafı ve 18 sentetik görüntüyü geri çevirdi. Galaksi dışındaki sekiz Hubble görüntüsünün yedisini geri çevirdi. [Hubble 5 bulutsusu](https://esahubble.org/images/opo9738f/) yanlışlıkla geçti. Bu sonuçlar küçük astronomi örneklemini temsil eder. Kontrol gerçek galaksileri de geri çevirebilir.
+
+### D4 eğitimi
+
 - ImageNet-1K V1 başlangıç ağırlıkları, sabit seed 42. 12.415 eğitim, 2.660 doğrulama ve 2.661 test kaydı. İndeksler `data/split.npz` içindedir. Eğitim kodu sıralı üç dizinin özetlerini doğrular.
 - 256 × 256 RGB, dört kenardan 33 piksel kırpma, 190 × 190 alandan Lanczos ile 224 × 224 boyutuna geçiş ve ImageNet normalizasyonu.
 - Eğitimde dört yönden rastgele bir dönüş ve 0,90–1,10 aralığında parlaklık. Batch 32, dropout 0,20, AdamW, gövde ve uç için sırasıyla 0,0001 ve 0,0003 öğrenme oranı, ağırlık azaltma 0,01, etiket yumuşatma 0,05.

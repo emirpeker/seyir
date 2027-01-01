@@ -8,7 +8,7 @@ import uuid
 
 import streamlit as st
 
-from inference import MODEL, ROOT, MAX_BYTES, analyze, new_session
+from inference import GALAXY_GATE, MODEL, ROOT, MAX_BYTES, analyze, new_session
 from models_info import KAGGLE_SHA256
 from study import DATA, GALLERY
 
@@ -24,6 +24,11 @@ header[data-testid="stHeader"], #MainMenu, footer {display:none}
 @st.cache_resource
 def runtime(version):
     return new_session()
+
+
+@st.cache_resource
+def galaxy_gate(version):
+    return new_session(GALAXY_GATE)
 
 
 @st.cache_data(show_spinner=False)
@@ -74,6 +79,8 @@ def handle_image(event, gallery, previous, version):
         gallery_index = event.get("gallery_index")
         framing = event.get("framing")
         if gallery_index == -1 and previous is not None:
+            if previous["result"]["scores"] is None:
+                raise ValueError("Analiz için başka bir galaksi fotoğrafı seç.")
             raw = previous["raw"]
             gallery_index = previous["result"]["gallery_index"]
         elif type(gallery_index) is int and 0 <= gallery_index < len(gallery):
@@ -85,7 +92,8 @@ def handle_image(event, gallery, previous, version):
             raise ValueError("Kadraj için önce bir fotoğraf seç.")
     else:
         raise ValueError("Fotoğraf isteği okunamadı.")
-    result = analyze(runtime(version), raw, framing)
+    gate = galaxy_gate(version) if action == "upload" else None
+    result = analyze(runtime(version), raw, framing, gate)
     result.update(token=uuid.uuid4().hex, gallery_index=gallery_index, edited=action == "frame")
     return {"raw": raw, "result": result}
 
@@ -98,7 +106,7 @@ ui = st.components.v2.component(
 )
 with st.spinner("Seyir açılıyor…"):
     version = (MODEL.stat().st_mtime_ns, MODEL.with_suffix(".json").stat().st_mtime_ns,
-               (ROOT / "assets/seyir.svg").stat().st_mtime_ns)
+               GALAXY_GATE.stat().st_mtime_ns, (ROOT / "assets/seyir.svg").stat().st_mtime_ns)
     data = initial_data(version)
 previous = st.session_state.get("last_analysis")
 data["upload"] = previous["result"] if previous is not None else None

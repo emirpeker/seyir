@@ -10,6 +10,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 ROOT = Path(__file__).resolve().parent
 MODEL = ROOT / "models/densenet121_d4.onnx"
+GALAXY_GATE = ROOT / "models/galaxy_gate.onnx"
 MAX_BYTES = 8 * 1024 * 1024
 MEAN = np.array([.485, .456, .406], dtype=np.float32)
 STD = np.array([.229, .224, .225], dtype=np.float32)
@@ -107,13 +108,15 @@ def crop_view(image, framing):
     return model_view(square)
 
 
-def analyze(session, raw, framing=None):
+def analyze(session, raw, framing=None, gate=None):
     image = decode(raw)
     view = crop_view(image, framing)
+    # The binary model returns a signed margin. Zero is its decision boundary.
+    accepted = gate is None or gate.run(["margin"], {"image": view_tensor(view)})[0].item() >= 0
     image.thumbnail((1440, 1440), Image.Resampling.LANCZOS)
     return {
         "src": image_url(image),
-        "model_src": image_url(view, lossless=True),
+        "model_src": image_url(view, lossless=True) if accepted else None,
         "framing": framing,
-        "scores": predict(session, view),
+        "scores": predict(session, view) if accepted else None,
     }

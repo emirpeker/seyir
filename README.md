@@ -38,7 +38,7 @@ Model pakete dahildir. Kurulumdan sonra analiz için internet bağlantısı, Kag
 
 ## Puanları yorumlama
 
-Seyir, galaksi olup olmadığını kontrol etmeden her görüntüyü on sınıftan birine atar. Puanlar modelin göreli tercihini gösterir. Yüksek puanlı tahminler de hatalı olabilir. Hubble ve kullanıcı fotoğraflarının çözünürlüğü, rengi ve kadrajı D4'ün eğitim verisinden farklı olabilir. Doğrulanmış katalog etiketleri DECaLS koleksiyonu örneklerinde gösterilir.
+Seyir, yeni yüklemeleri bir galaksi kontrolünden geçirir. Kontrolü geçmeyen fotoğrafta **Galaksi doğrulanamadı** mesajı gösterilir. Küçük, sönük veya alışılmadık görünümlü galaksiler de bu uyarıyı alabilir. Tür puanları modelin göreli tercihini gösterir. Yüksek puanlı tahminler de hatalı olabilir. Doğrulanmış katalog etiketleri DECaLS koleksiyonu örneklerinde gösterilir.
 
 Özgün DenseNet121 D4 modelinin ONNX sürümü, 2.661 test görüntüsünün tamamında Kaggle ile aynı sınıfı seçti. Test doğruluğu **%87,86**, Macro-F1 **%85,55**. Bu ölçümler Galaxy10 DECaLS görüntülerinde merkez kadrajla ve 0° yönünde elde edildi. Kullanıcı yüklemelerindeki tam fotoğraf varsayılanını belirlemek için çubuklu ve çubuksuz spiralleri içeren ayrı bir kadraj karşılaştırması yapıldı.
 

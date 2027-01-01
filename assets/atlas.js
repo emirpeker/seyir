@@ -142,7 +142,7 @@ export default function ({ parentElement, data, setTriggerValue }) {
           <h1>Galaksinin türünü<br>keşfet<span>.</span></h1>
           <p>Bir fotoğraf yükle, galaksinin şeklini 10 farklı türle karşılaştır ve en yakın eşleşmeleri gör.</p>
           <div class="buttons">${btn("upload",icon("upload",19)+"Fotoğraf yükle","primary")}
-          ${uploaded ? btn("open:-1",icon("scan",19)+"Son analizim","outline") : btn("open:"+idx,icon("scan",19)+"Örnekle dene","outline")}</div>
+          ${uploaded?.scores ? btn("open:-1",icon("scan",19)+"Son analizim","outline") : btn("open:"+idx,icon("scan",19)+"Örnekle dene","outline")}</div>
           <div class="formats">JPG, PNG veya WebP <i></i> En fazla 8 MB</div>
         </div>
         <div class="carousel">
@@ -197,7 +197,19 @@ export default function ({ parentElement, data, setTriggerValue }) {
       }).join("")}</div></section>`;
   }
   function analysis() {
-    const im=current(), scores=rank(im,s.angle), best=scores[0], close=best.p-scores[1].p<.12;
+    const im=current();
+    if (!im.scores) return `<section class="wrap analysis">
+      <div class="row toolbar">${btn("back",icon("back",17)+"Geri","muted")}</div>
+      <div class="split">
+        <div><div class="viewer"><img src="${im.src}" alt="Yüklenen fotoğraf"></div>
+        ${btn("clear","Fotoğrafı kaldır","muted remove")}</div>
+        <div class="summary" role="status">
+          <h1>Galaksi doğrulanamadı</h1>
+          <p>Bu fotoğrafta sınıflandırmaya yetecek kadar belirgin bir galaksi bulamadık. Galaksi netse, onu daha yakından gösteren bir fotoğraf deneyebilirsin.</p>
+          ${btn("upload",icon("upload",16)+"Başka fotoğraf yükle","primary")}
+        </div>
+      </div></section>`;
+    const scores=rank(im,s.angle), best=scores[0], close=best.p-scores[1].p<.12;
     const catalogItem = original(im) ?? im;
     const outside = catalogItem.idx === undefined;
     const anglesAgree = im.scores.slice(0, 4).every((_, i) => rank(im,i)[0].k === best.k);
@@ -252,7 +264,7 @@ export default function ({ parentElement, data, setTriggerValue }) {
     let content="";
     if(s.modal==="help") content=`<h2>Seyir nasıl çalışır?</h2>
       <h3>Fotoğrafı seç</h3><p>Tek bir galaksinin net göründüğü bir kare kullan. Modelin gördüğü alanı önizleyebilir, Kadraj aracıyla düzenleyebilir veya tüm fotoğrafı analiz edebilirsin.</p>
-      <h3>Türleri karşılaştır</h3><p>En yüksek puanlı tür ilk sırada görünür. Yüksek puanlı tahminler de hatalı olabilir. Model galaksi içermeyen görüntülere de on türden birini atar.</p>
+      <h3>Türleri karşılaştır</h3><p>Seyir önce yüklenen fotoğrafın galaksiye benzeyip benzemediğini kontrol eder. Kontrolü geçen fotoğraflarda modelin en yüksek puan verdiği tür ilk sırada görünür.</p>
       <h3>Yönü değiştir</h3><p>Fotoğrafı çevirerek puanların nasıl değiştiğine bak. Ortalama seçeneği dört yönün puanlarını birleştirir.</p>
       ${btn("about","Model ve test sonuçları "+icon("arrow",15),"link")}`;
     if(s.modal==="about") content=`<h2>Seyir hakkında</h2><p>Seyir, galaksilerin görünür biçimlerini incelemek için geliştirilen bir fotoğraf analiz aracıdır.</p>
