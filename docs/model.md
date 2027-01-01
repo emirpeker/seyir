@@ -56,7 +56,16 @@ Yeni yüklemenin tamamı, tür tahmininden önce ayrı bir ikili sınıflandır�
 
 Eğitimde 56 galaksi örneği ve 551 galaksi dışı örnek kullanıldı. Galaksiler SDSS, DECaLS ve Hubble kaynaklıdır. Diğer örnekler [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html), [scikit-image örnek fotoğrafları](https://scikit-image.org/docs/stable/api/skimage.data.html), ESA/Hubble gök cisimleri ve üretilen sentetik görüntülerden alındı.
 
-Son eğitimden ayrı örneklerde kontrol 27 galaksinin tamamını kabul etti. 400 CIFAR-10 görüntüsünü, beş günlük fotoğrafı ve 18 sentetik görüntüyü geri çevirdi. Galaksi dışındaki sekiz Hubble görüntüsünün yedisini geri çevirdi. [Hubble 5 bulutsusu](https://esahubble.org/images/opo9738f/) yanlışlıkla geçti. Bu sonuçlar küçük astronomi örneklemini temsil eder. Kontrol gerçek galaksileri de geri çevirebilir.
+İkinci sürümde MobileNetV3 Small özellikleri donduruldu. Eğitim setine altı düşük yüzey parlaklıklı veya cüce galaksi ve yedi küresel yıldız kümesi eklendi. Doğrusal katman toplam 62 galaksi ve 558 galaksi dışı görüntüyle yeniden eğitildi. Yeni örnekler kaynak grubu olarak ağırlıklandırıldı. Antlia, NGC 6397 ve M15 eğitimde kullanıldığı için bağımsız değerlendirmeye dahil edilmedi.
+
+| Eğitim dışında tutulan görüntüler | İlk sürüm | İkinci sürüm |
+|---|---:|---:|
+| Doğru geri çevrilen yeni yıldız kümeleri | 2/6 | 5/6 |
+| Kabul edilen yeni cüce veya sönük galaksi görüntüleri | 9/9 | 9/9 |
+| Önceki testte kabul edilen galaksiler | 27/27 | 27/27 |
+| Önceki testte geri çevrilen galaksi dışı görüntüler | 430/431 | 430/431 |
+
+[Terzan 5](https://esahubble.org/images/potw1121a/) ve [Hubble 5 bulutsusu](https://esahubble.org/images/opo9738f/) ikinci sürümde de kontrolden geçti. Karar görüntünün tamamına aittir. Görüntüde birden fazla hedef varsa hangi nesnenin kararı etkilediği belirlenemez. Eğitimde kullanılan üç hata örneği, bağımsız görüntüler ve karışık alanlar [fotoğraf bazında sonuçlarda](galaksi_kontrol_testi.csv) ayrı işaretlenmiştir.
 
 ### D4 eğitimi
 

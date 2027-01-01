@@ -1,0 +1,25 @@
+set,target,category,previous_gate,new_gate,previous_d4_class,new_d4_class,source,jpeg
+new_holdout,Terzan 4,cluster,reject,reject,,,https://esahubble.org/images/potw2237a/,https://cdn.esahubble.org/archives/images/screen/potw2237a.jpg
+new_holdout,Terzan 7,cluster,accept,reject,0,,https://esahubble.org/images/potw1406a/,https://cdn.esahubble.org/archives/images/screen/potw1406a.jpg
+new_holdout,Terzan 5,cluster,accept,accept,0,0,https://esahubble.org/images/potw1121a/,https://cdn.esahubble.org/archives/images/screen/potw1121a.jpg
+new_holdout,Terzan 12,cluster,accept,reject,7,,https://esahubble.org/images/heic2308a/,https://cdn.esahubble.org/archives/images/screen/heic2308a.jpg
+new_holdout,M4,cluster,reject,reject,,,https://esahubble.org/images/opo0210c/,https://cdn.esahubble.org/archives/images/screen/opo0210c.jpg
+new_holdout,NGC 4833,cluster,accept,reject,2,,https://esahubble.org/images/potw1631a/,https://cdn.esahubble.org/archives/images/screen/potw1631a.jpg
+new_holdout,NGC 4242,galaxy,accept,accept,0,0,https://esahubble.org/images/potw1729a/,https://cdn.esahubble.org/archives/images/screen/potw1729a.jpg
+new_holdout,UGC 8091,galaxy,accept,accept,0,0,https://esahubble.org/images/heic2313a/,https://cdn.esahubble.org/archives/images/screen/heic2313a.jpg
+new_holdout,IC 4710,galaxy,accept,accept,0,0,https://esahubble.org/images/potw1809a/,https://cdn.esahubble.org/archives/images/screen/potw1809a.jpg
+new_holdout,UGC 685,galaxy,accept,accept,0,0,https://esahubble.org/images/potw1935a/,https://cdn.esahubble.org/archives/images/screen/potw1935a.jpg
+new_holdout,UGC 9128,galaxy,accept,accept,7,7,https://esahubble.org/images/potw1117a/,https://cdn.esahubble.org/archives/images/screen/potw1117a.jpg
+new_holdout,LEDA 677373,galaxy,accept,accept,0,0,https://esahubble.org/images/potw1627a/,https://cdn.esahubble.org/archives/images/screen/potw1627a.jpg
+training_examples,NGC 6397,cluster,accept,reject,2,,https://esahubble.org/images/opo1824a/,https://cdn.esahubble.org/archives/images/screen/opo1824a.jpg
+training_examples,M15,cluster,accept,reject,0,,https://esahubble.org/images/potw1107a/,https://cdn.esahubble.org/archives/images/screen/potw1107a.jpg
+training_examples,Antlia,galaxy,reject,accept,,7,https://esahubble.org/images/potw1209a/,https://cdn.esahubble.org/archives/images/screen/potw1209a.jpg
+extra_galaxies,Leo IV,galaxy,accept,accept,7,7,https://esahubble.org/images/heic1211a/,https://cdn.esahubble.org/archives/images/screen/heic1211a.jpg
+extra_galaxies,Sculptor Dwarf (wide field),galaxy,accept,accept,2,2,https://esahubble.org/images/heic1719d/,https://cdn.esahubble.org/archives/images/screen/heic1719d.jpg
+extra_galaxies,UGC 4459,galaxy,accept,accept,0,0,https://esahubble.org/images/potw1613a/,https://cdn.esahubble.org/archives/images/screen/potw1613a.jpg
+mixed_field,Palomar 1,mixed,accept,accept,2,2,https://esahubble.org/images/potw1104a/,https://cdn.esahubble.org/archives/images/screen/potw1104a.jpg
+mixed_field,CDG-2,mixed,accept,accept,2,2,https://esahubble.org/images/heic2605a/,https://cdn.esahubble.org/archives/images/screen/heic2605a.jpg
+nebula_controls,Lagoon Nebula,nebula,reject,reject,,,https://esahubble.org/images/heic1808a/,https://cdn.esahubble.org/archives/images/screen/heic1808a.jpg
+nebula_controls,Eagle Nebula,nebula,reject,reject,,,https://esahubble.org/images/heic2507a/,https://cdn.esahubble.org/archives/images/screen/heic2507a.jpg
+nebula_controls,Carina Nebula,nebula,reject,reject,,,https://esahubble.org/images/potw1127a/,https://cdn.esahubble.org/archives/images/screen/potw1127a.jpg
+nebula_controls,Veil Nebula,nebula,reject,reject,,,https://esahubble.org/images/potw2113a/,https://cdn.esahubble.org/archives/images/screen/potw2113a.jpg
