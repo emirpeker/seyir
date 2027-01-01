@@ -7,9 +7,10 @@ from io import BytesIO
 import numpy as np
 from PIL import Image
 
-from inference import GALAXY_GATE, MODEL, analyze, crop_view, decode, input_tensor, new_session, predict, read_image
+from inference import MODEL, analyze, crop_view, decode, input_tensor, new_session, predict, read_image
 from models_info import KAGGLE_SHA256, KAGGLE_SOURCE
 from study import DATA, GALLERY, study
+from upload_filter import GALAXY_GATE, analyze_upload
 
 
 class PaperTests(unittest.TestCase):
@@ -133,12 +134,12 @@ class ModelTests(unittest.TestCase):
         framing = {"mode": "full"}
         buf = BytesIO()
         Image.new("RGB", (256, 256), "black").save(buf, format="PNG")
-        rejected = analyze(None, buf.getvalue(), framing, gate)
+        rejected = analyze_upload(None, gate, buf.getvalue())
         self.assertIsNone(rejected["scores"])
         self.assertIsNone(rejected["model_src"])
 
         raw = (DATA / "gallery/9829.png").read_bytes()
-        result = analyze(self.session, raw, framing, gate)
+        result = analyze_upload(self.session, gate, raw)
         self.assertEqual(result["scores"], analyze(self.session, raw, framing)["scores"])
 
 

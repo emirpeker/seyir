@@ -8,9 +8,10 @@ import uuid
 
 import streamlit as st
 
-from inference import GALAXY_GATE, MODEL, ROOT, MAX_BYTES, analyze, new_session
+from inference import MODEL, ROOT, MAX_BYTES, analyze, new_session
 from models_info import KAGGLE_SHA256
 from study import DATA, GALLERY
+from upload_filter import GALAXY_GATE, analyze_upload
 
 st.set_page_config(page_title="Seyir · Galaksi analizi", page_icon=ROOT / "assets/seyir.svg", layout="wide")
 st.html("""<style>
@@ -74,7 +75,6 @@ def handle_image(event, gallery, previous, version):
     framing = None
     if action == "upload":
         raw = decode_upload(event.get("encoded"))
-        framing = {"mode": "full"}
     elif action == "frame":
         gallery_index = event.get("gallery_index")
         framing = event.get("framing")
@@ -92,8 +92,8 @@ def handle_image(event, gallery, previous, version):
             raise ValueError("Kadraj için önce bir fotoğraf seç.")
     else:
         raise ValueError("Fotoğraf isteği okunamadı.")
-    gate = galaxy_gate(version) if action == "upload" else None
-    result = analyze(runtime(version), raw, framing, gate)
+    result = (analyze_upload(runtime(version), galaxy_gate(version), raw) if action == "upload"
+              else analyze(runtime(version), raw, framing))
     result.update(token=uuid.uuid4().hex, gallery_index=gallery_index, edited=action == "frame")
     return {"raw": raw, "result": result}
 
