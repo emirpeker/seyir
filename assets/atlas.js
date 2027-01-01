@@ -60,10 +60,13 @@ export default function ({ parentElement, data, setTriggerValue }) {
   const hubble = gallery.filter(im => im.id), decals = gallery.filter(im => im.idx !== undefined);
   const uploaded = data.upload;
   const keyOf = im => im.id || String(im.idx);
-  const original = im => im.token && im.token===s.token ? gallery[s.cropSource] : undefined;
-  const title = im => original(im) ? title(original(im))+" · Kadraj" : im.name || (im.idx !== undefined ? "DECaLS #" + im.idx : "Fotoğrafın");
+  const original = im => im.gallery_index == null ? undefined : gallery[im.gallery_index];
+  const title = im => original(im) ? title(original(im)) : im.name || (im.idx !== undefined ? "DECaLS #" + im.idx : "Fotoğrafın");
   const source = im => original(im) ? source(original(im)) : im.id ? "Hubble" : im.idx !== undefined ? "Galaxy10 DECaLS" : "Yüklenen fotoğraf";
   const rank = (im, angle) => im.scores[angle].map((p,k)=>({p,k})).sort((a,b)=>b.p-a.p);
+  const framingLabel = im => im.framing?.mode === "full" ? "Tüm fotoğraf"
+    : im.framing ? "Seçilen kadraj" : "Merkez kadraj";
+  const displayedImage = im => s.modelView ? im.model_src : im.src;
   const link = (url,label) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label} ${icon("upRight",14)}</a>`;
   const storage = "seyir.saved.v1";
   function readSaved() {
@@ -80,13 +83,13 @@ export default function ({ parentElement, data, setTriggerValue }) {
   function openResult(index) {
     if (s.page !== "result") s.back = s.page;
     s.fromCard = false;
-    Object.assign(s,{page:"result", selected:index, all:false, angle:0, modal:"", error:""});
+    Object.assign(s,{page:"result", selected:index, all:false, angle:0, modelView:false, modal:"", error:""});
   }
   if (uploaded && uploaded.token !== s.token) {
     s.token=uploaded.token;
-    s.cropSource=s.nextSource;
-    s.nextSource=null;
+    const angle = s.angle;
     openResult(-1);
+    if (uploaded.edited) Object.assign(s, {angle, modelView:true});
   }
   if (!uploaded && s.selected === -1) Object.assign(s,{page:"home",selected:0});
   if (data.error && s.errorId !== data.error.id) {
@@ -195,30 +198,44 @@ export default function ({ parentElement, data, setTriggerValue }) {
   }
   function analysis() {
     const im=current(), scores=rank(im,s.angle), best=scores[0], close=best.p-scores[1].p<.12;
+    const catalogItem = original(im) ?? im;
+    const outside = catalogItem.idx === undefined;
+    const anglesAgree = im.scores.slice(0, 4).every((_, i) => rank(im,i)[0].k === best.k);
+    const advice = [
+      close ? "İlk iki puan birbirine yakın." : "",
+      anglesAgree ? "" : "Fotoğraf döndürüldüğünde ilk sıradaki tür değişiyor.",
+      outside ? "Bu fotoğraf için doğrulanmış bir katalog etiketi yok. Yüksek puanlı tahminler de hatalı olabilir." : "",
+    ].filter(Boolean).join(" ");
     return `<section class="wrap analysis">
       <div class="row toolbar">${btn("back",icon("back",17)+"Geri","muted")}
       ${btn("export",icon("down",16)+"Sonucu indir","outline compact")}</div>
       <div class="split">
         <div><div class="viewer ${s.angle%2?"turned":""}">
-          <img src="${im.src}" alt="${title(im)}" style="transform:rotate(-${90*(s.angle%4)}deg)">
+          <img src="${displayedImage(im)}" alt="${s.modelView?"Modelin gördüğü alan":title(im)}" style="transform:rotate(-${90*(s.angle%4)}deg)">
           <div class="tools">${bookmark(im)}${btn("expand",icon("expand"),"round","Tam boy görüntüle")}</div>
           <div class="caption row"><div><span>${source(im)} ${im.id?" · "+im.cat:""}</span>
           <h2>${title(im)} ${btn("info",icon("info"),"","Fotoğraf bilgisi")}</h2></div>
           ${btn("crop",icon("crop",16)+"Kadraj","outline compact")}</div>
+        </div>
+        <div class="view-controls row">
+          <div class="tabs" role="group" aria-label="Görüntü önizlemesi">
+            <button type="button" data-cmd="view:0" class="${s.modelView?"":"active"}" aria-pressed="${!s.modelView}">Fotoğraf</button>
+            <button type="button" data-cmd="view:1" class="${s.modelView?"active":""}" aria-pressed="${s.modelView}">Modelin gördüğü</button>
+          </div><span>${framingLabel(im)}</span>
         </div>
         <div class="orientation row"><span>${icon("rotate",16)} Yön</span><div class="tabs">
         ${labels.map((x,i)=>btn("angle:"+i,i===4?"Ortalama":x,s.angle===i?"active":"",i===4?"Dört yönün ortalaması":x+" döndür")).join("")}</div></div>
         ${im.token?btn("clear","Fotoğrafı kaldır","muted remove"):""}</div>
         <div class="summary" aria-live="polite">
           <div class="kicker">${icon("scan",16)} Tür tahmini</div>
-          <h1>${names[best.k]}</h1><p>${descriptions[best.k]}</p>
+          <h1>${names[best.k]}</h1><p><b>Türün tipik görünümü.</b> ${descriptions[best.k]}</p>
           <div class="row breakdown"><h3>Model puanları</h3>${btn("all",s.all?"Daha az göster":"10 türü gör "+icon("right",14),"link")}</div>
           ${scores.slice(0,s.all?10:3).map(({k,p},i)=>`<div class="score ${i?"":"top"}">
             <div class="row"><span>${names[k]}</span><b>${pct(p*100,1)}</b></div>
             <div class="track"><i style="width:${100*p}%"></i></div></div>`).join("")}
-          ${close?'<p class="note">İlk iki puan birbirine yakın. Kadrajı kontrol et veya dört yönün ortalamasına bak.</p>':""}
-          ${im.idx!==undefined?`<p class="truth">Katalog etiketi <b>${names[im.truth]}</b></p>`:""}
-          <div class="explain">${icon("info",16)}<div>${s.angle===4?"Dört yönün puanları ortalandı. Fotoğraf ilk yönünde gösteriliyor.":"Puanlar modelin sınıflar arasındaki tercihini gösterir. Kesinlik ölçüsü değildir."}
+          ${advice?`<p class="note">${advice}</p>`:""}
+          ${catalogItem.idx!==undefined?`<p class="truth">Katalog etiketi <b>${names[catalogItem.truth]}</b></p>`:""}
+          <div class="explain">${icon("info",16)}<div>Puanlar modelin sınıflar arasındaki tercihini gösterir. ${s.angle===4?"Dört yönün puanları ortalandı ve fotoğraf ilk yönünde gösteriliyor.":""}
           ${btn("help","Nasıl çalışır?","link")}</div></div>
         </div>
       </div></section>`;
@@ -226,7 +243,7 @@ export default function ({ parentElement, data, setTriggerValue }) {
 
   function citation(im) {
     const parent=original(im);
-    if(parent) return "Kırpılmış görüntü · "+citation(parent);
+    if(parent) return framingLabel(im)+" · "+citation(parent);
     return im.id?`${im.credit} · ${link(im.url,"ESA/Hubble")} · ${link("https://creativecommons.org/licenses/by/4.0/","CC BY 4.0")}`:
       im.idx!==undefined?`Leung ve Bovy (2024) · ${link("https://zenodo.org/records/10845026","Galaxy10 DECaLS")} · ${link("https://creativecommons.org/licenses/by/4.0/","CC BY 4.0")}`:"Kullanıcı fotoğrafı";
   }
@@ -234,8 +251,8 @@ export default function ({ parentElement, data, setTriggerValue }) {
     const im=current(), close=btn("close",icon("close",20),"round dismiss","Kapat");
     let content="";
     if(s.modal==="help") content=`<h2>Seyir nasıl çalışır?</h2>
-      <h3>Fotoğrafı seç</h3><p>Tek bir galaksinin net göründüğü bir kare kullan. Kadraj aracıyla galaksiyi ortaya al.</p>
-      <h3>Türleri karşılaştır</h3><p>Model, fotoğrafın orta bölümünü 10 galaksi türüyle karşılaştırır. En yüksek puanlı tür ilk sırada görünür. Galaksi içermeyen görüntülere de tahmin verir.</p>
+      <h3>Fotoğrafı seç</h3><p>Tek bir galaksinin net göründüğü bir kare kullan. Modelin gördüğü alanı önizleyebilir, Kadraj aracıyla düzenleyebilir veya tüm fotoğrafı analiz edebilirsin.</p>
+      <h3>Türleri karşılaştır</h3><p>En yüksek puanlı tür ilk sırada görünür. Yüksek puanlı tahminler de hatalı olabilir. Model galaksi içermeyen görüntülere de on türden birini atar.</p>
       <h3>Yönü değiştir</h3><p>Fotoğrafı çevirerek puanların nasıl değiştiğine bak. Ortalama seçeneği dört yönün puanlarını birleştirir.</p>
       ${btn("about","Model ve test sonuçları "+icon("arrow",15),"link")}`;
     if(s.modal==="about") content=`<h2>Seyir hakkında</h2><p>Seyir, galaksilerin görünür biçimlerini incelemek için geliştirilen bir fotoğraf analiz aracıdır.</p>
@@ -244,7 +261,7 @@ export default function ({ parentElement, data, setTriggerValue }) {
       <h3>Çalışma ekibi</h3><p>Marmara Üniversitesi · Bilgisayar Mühendisliği<br>Talha Yıldız, Emir Peker, Kerem Kaynar, İbrahim Erdem Topcu ve Muhammet Emir Algül</p>
       ${btn("sources","Görsel kaynakları "+icon("arrow",15),"link")}`;
     if(s.modal==="privacy") content=`<h2>Gizlilik</h2><p>Yüklediğin fotoğraf analiz için uygulama sunucusuna gönderilir. Seyir fotoğrafı kalıcı olarak diske yazmaz. Kendi bilgisayarında çalıştırıyorsan analiz burada gerçekleşir.</p>
-      <p>Son yüklemen oturum boyunca kullanılabilir. Yeni bir yükleme veya kadraj önceki yüklemenin yerini alır.</p><p>Kaydettiğin koleksiyon fotoğraflarının yalnızca kimlikleri bu tarayıcıda saklanır.</p>
+      <p>Son fotoğraf ve seçili kadraj oturum boyunca kullanılabilir. Fotoğrafı kaldırdığında veya yeni bir fotoğraf seçtiğinde önceki görsel bu oturumdan çıkarılır.</p><p>Kaydettiğin koleksiyon fotoğraflarının yalnızca kimlikleri bu tarayıcıda saklanır.</p>
       ${uploaded?btn("clear","Son yüklemeyi kaldır","outline compact"):""}`;
     if(s.modal==="sources") content=`<h2>Görsel kaynakları</h2>
       <p>Önizlemeler ekran için boyutlandırıldı. Görüntüler analiz sırasında kırpılır ve döndürülür.</p><h3>Galaxy10 DECaLS</h3><p>${citation(decals[0])}</p>
@@ -252,8 +269,11 @@ export default function ({ parentElement, data, setTriggerValue }) {
     if(s.modal==="export") content=`<h2>Sonucu indir</h2><p>${title(im)} · ${s.angle===4?"Dört yönün ortalaması":labels[s.angle]}</p>
       ${btn("report",icon("file",22)+"<span><b>Analiz özeti</b><small>Fotoğraf ve 10 türün puanları · HTML</small></span>"+icon("down"),"choice")}
       ${btn("csv",icon("down",22)+"<span><b>Ham puanlar</b><small>Dört yön ve ortalama · CSV</small></span>"+icon("down"),"choice")}`;
-    if(s.modal==="expand") content=`<img class="full" src="${im.src}" alt="${title(im)}" style="transform:rotate(-${90*(s.angle%4)}deg)">`;
-    if(s.modal==="info") content=`<h2>${title(im)}</h2><p>${citation(im)}</p><p>${im.id?"Bu fotoğraf modelin test kümesi dışında. Gösterilen tahmin bir katalog sınıfı değildir.":im.token?"Fotoğraf bu oturumda işleniyor.":"Katalog etiketi · "+names[im.truth]}</p>`;
+    if(s.modal==="expand") content=`<img class="full" src="${displayedImage(im)}" alt="${s.modelView?"Modelin gördüğü alan":title(im)}" style="transform:rotate(-${90*(s.angle%4)}deg)">`;
+    if(s.modal==="info") {
+      const item = original(im) ?? im;
+      content = `<h2>${title(im)}</h2><p>${citation(im)}</p><p>${item.idx!==undefined?"Katalog etiketi · "+names[item.truth]:item.id?"Bu görsel Galaxy10 DECaLS test kümesinin dışında.":"Fotoğraf bu oturumda işleniyor."}</p>`;
+    }
     if (s.modal === "upload")
       content = `<h2>Galaksi fotoğrafı yükle</h2>
        <p>Tek bir galaksinin merkezde olduğu net bir kare seç.</p>
@@ -261,10 +281,11 @@ export default function ({ parentElement, data, setTriggerValue }) {
        <p class="fine">Fotoğraf bu oturumda sunucuda analiz edilir. Seyir fotoğrafı diske kaydetmez.</p>`;
     if (s.modal === "crop")
       content = `<h2>Kadrajı düzenle</h2>
-       <p>Kareyi galaksinin üzerine sürükle. Aydınlık alan, modelin göreceği bölgedir. Yeni kadraj önceki yüklemenin yerini alır.</p>
+       <p>Kareyi galaksinin üzerine sürükle. Dış kollar kadraja sığmıyorsa tüm fotoğrafı dene.</p>
+       <label class="full-frame"><input type="checkbox" ${im.framing?.mode==="full"?"checked":""}>Tüm fotoğrafı analiz et</label>
        <div class="cropbox"><img draggable="false" src="${im.src}" alt="Kadraj önizlemesi"><div class="region" tabindex="0" aria-label="Ok tuşlarıyla taşı"></div></div>
        <div class="line slider">${icon("minus")}<input type="range" min="1" max="4" step="0.05" value="1" aria-label="Yakınlaştırma">${icon("plus")}</div>
-       <div class="line">${btn("close", "Vazgeç", "link") + btn("apply", "Alanı analiz et", "primary")}</div>`;
+       <div class="line">${btn(im.framing ? "center" : "close", im.framing ? "Merkez kadraja dön" : "Vazgeç", "link") + btn("apply", "Alanı analiz et", "primary")}</div>`;
     if (s.busy) content = '<p role="status">Görüntü analiz ediliyor…</p>';
     return `<div class="veil"><section class="dialog ${s.modal === "expand" ? "big" : ""}" role="dialog" tabindex="-1" aria-modal="true" aria-label="Görsel seçenekleri">${s.busy ? "" : close}${content}</section></div>`;
   }
@@ -273,6 +294,9 @@ export default function ({ parentElement, data, setTriggerValue }) {
     const photo = box.querySelector("img"),
       region = box.querySelector(".region");
     const slider = root.querySelector(".slider input");
+    const full = root.querySelector(".full-frame input");
+    const previous = current().framing;
+    if (previous?.mode === "crop") slider.value = previous.zoom;
     let bounds;
     const update = (cx, cy) => {
       const { naturalWidth: w, naturalHeight: h } = photo;
@@ -290,12 +314,18 @@ export default function ({ parentElement, data, setTriggerValue }) {
         height: (100 * inner) / h + "%",
       });
     };
-    photo.onload = () => update(photo.naturalWidth / 2, photo.naturalHeight / 2);
+    photo.onload = () => update(photo.naturalWidth * (previous?.x ?? .5),
+      photo.naturalHeight * (previous?.y ?? .5));
     if (photo.complete) photo.onload();
+    full.onchange = () => {
+      region.hidden = slider.disabled = full.checked;
+    };
+    full.onchange();
     slider.oninput = () => {
       if (bounds) update(bounds.cx, bounds.cy);
     };
     const move = (e) => {
+      if (full.checked) return;
       const r = box.getBoundingClientRect();
       update(
         ((e.clientX - r.left) * photo.naturalWidth) / r.width,
@@ -319,12 +349,14 @@ export default function ({ parentElement, data, setTriggerValue }) {
       );
     };
     box.apply = () => {
-      if (!bounds) return;
-      const { x, y, size } = bounds,
-        canvas = document.createElement("canvas");
-      canvas.width = canvas.height = size;
-      canvas.getContext("2d").drawImage(photo, x, y, size, size, 0, 0, size, size);
-      submit(canvas.toDataURL("image/png").split(",")[1],s.selected===-1?s.cropSource:s.selected);
+      if (!full.checked && !bounds) return;
+      const framing = full.checked ? {mode:"full"} : {
+        mode:"crop",
+        x:bounds.cx / photo.naturalWidth,
+        y:bounds.cy / photo.naturalHeight,
+        zoom:Number(slider.value),
+      };
+      submit({action:"frame", gallery_index:s.selected, framing});
     };
   }
   function download(file,content,type) {
@@ -336,11 +368,11 @@ export default function ({ parentElement, data, setTriggerValue }) {
   }
   function exportResult(kind) {
     const im=current(), parent=original(im);
-    const id=parent ? String(parent.cat??parent.idx)+"_crop" : im.cat??im.idx??"upload";
+    const id=(parent??im).cat??(parent??im).idx??"upload";
     const file="Seyir_"+String(id).replace(/[^a-z0-9]+/gi,"_");
     if(kind==="csv"){
-      const rows=[["source","model","direction",...names],
-        ...im.scores.map((x,i)=>[id,"DenseNet121 D4",labels[i],...x])];
+      const rows=[["source","model","direction",...names,"framing"],
+        ...im.scores.map((x,i)=>[id,"DenseNet121 D4",labels[i],...x,framingLabel(im)])];
       return download(file+".csv","\uFEFF"+rows.map(row=>row.join(",")).join("\r\n"),"text/csv;charset=utf-8");
     }
     const ranked=rank(im,s.angle);
@@ -349,10 +381,10 @@ export default function ({ parentElement, data, setTriggerValue }) {
       body{max-width:700px;margin:4% auto;padding:0 20px;font:15px/1.5 system-ui;color:#192333}header{display:flex;gap:10px;align-items:center;font-size:25px;font-weight:bold;background:#080c12;padding:12px 20px;color:white}
       header svg{width:40px}img{width:min(36vw,245px);aspect-ratio:1;object-fit:contain;background:black;float:right;margin:0 0 18px 20px;transform:rotate(-${s.angle%4*90}deg)}
       h1{font-size:28px;line-height:1.2}section{clear:both;display:flex;justify-content:space-between;border-bottom:1px solid #dde2e8;padding:6px 0}footer{font-size:12px;margin:20px 0;color:#455061}a{color:inherit}@media print{header{color:black;background:white;padding:0}}</style>
-      <header>${logo} Seyir</header><p>${title(im)} · ${s.angle===4?"Dört yönün ortalaması":labels[s.angle]} · ${new Date().toLocaleDateString("tr-TR")}</p>
-      <img src="${im.src}" alt="${title(im)}"><h1>${names[ranked[0].k]}</h1><p>${descriptions[ranked[0].k]}</p>
+      <header>${logo} Seyir</header><p>${title(im)} · ${framingLabel(im)} · ${s.angle===4?"Dört yönün ortalaması":labels[s.angle]} · ${new Date().toLocaleDateString("tr-TR")}</p>
+      <img src="${im.model_src}" alt="Modelin gördüğü alan"><h1>${names[ranked[0].k]}</h1><p>${descriptions[ranked[0].k]}</p>
       ${ranked.map(({p,k})=>`<section>${names[k]} <b>${pct(p*100)}</b></section>`).join("")}
-      <footer>DenseNet121 D4 · Model puanları kesinlik ölçüsü değildir. Görsel boyutlandırılmış bir önizlemedir.<br>${citation(im)}</footer></html>`;
+      <footer>DenseNet121 D4 · Yüksek puanlı tahminler de hatalı olabilir. Görsel, modelin incelediği alanı gösterir.<br>${citation(im)}</footer></html>`;
     download(file+".html",html,"text/html;charset=utf-8");
   }
   function render() {
@@ -367,9 +399,9 @@ export default function ({ parentElement, data, setTriggerValue }) {
     if(dialog) (root.querySelector(".dismiss") || root.querySelector(".dialog"))?.focus({preventScroll:true});
   }
   const toTop=()=>root.scrollIntoView({block:"start"});
-  function submit(payload, nextSource=null) {
+  function submit(payload) {
     if(s.busy) return;
-    Object.assign(s,{busy:true,modal:"",error:"",nextSource});
+    Object.assign(s,{busy:true,modal:"",error:""});
     render();
     setTriggerValue("image",payload);
     toTop();
@@ -393,6 +425,7 @@ export default function ({ parentElement, data, setTriggerValue }) {
     }
     if(op==="back") s.page=s.back;
     if(op==="angle") s.angle=n;
+    if(op==="view") s.modelView=n===1;
     if(op==="all") s.all=!s.all;
     if(op==="tab"||op==="reset") Object.assign(s,{tab:op==="tab"?n:s.tab,filter:-1,query:""});
     if(op==="save"){
@@ -403,9 +436,10 @@ export default function ({ parentElement, data, setTriggerValue }) {
       catch {s.error="Tarayıcı depolaması kapalı. Seçimler yalnızca bu oturumda tutulacak.";}
     }
     if(op==="apply") return root.querySelector(".cropbox").apply();
+    if(op==="center") return submit({action:"frame", gallery_index:s.selected, framing:null});
     if(op==="clear"){
       Object.assign(s,{page:"home",selected:0,token:null});
-      return submit("");
+      return submit({action:"clear"});
     }
     if(op==="browse") return root.querySelector("input[type=file]").click();
     if(op==="report"||op==="csv") return exportResult(op);
@@ -421,12 +455,12 @@ export default function ({ parentElement, data, setTriggerValue }) {
   function file(f) {
     if(!f||s.busy) return;
     s.modal="";
-    if(!f.size||f.size>8388608||!["image/jpeg","image/png","image/webp"].includes(f.type)){
+    if(!f.size||f.size>8388608||(f.type&&!["image/jpeg","image/png","image/webp"].includes(f.type))){
       s.error="8 MB veya daha küçük bir JPG, PNG ya da WebP dosyası seç.";
       return render();
     }
     const reader=new FileReader();
-    reader.onload=()=>submit(reader.result.split(",")[1]);
+    reader.onload=()=>submit({action:"upload",encoded:reader.result.split(",")[1]});
     reader.onerror=()=>{s.error="Fotoğraf okunamadı.";render();};
     reader.readAsDataURL(f);
   }

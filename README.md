@@ -31,22 +31,22 @@ Model pakete dahildir. Kurulumdan sonra analiz için internet bağlantısı, Kag
 ## İlk analiz
 
 1. **Örnekle dene** ile ekrandaki galaksiyi açın veya **Fotoğraf yükle** ile tek kareli bir JPG, PNG ya da WebP seçin. Dosya en fazla 8 MB ve 16 megapiksel olmalıdır. En kısa kenar en az 32 piksel olmalıdır.
-2. **Kadraj** ile fotoğrafın ortasındaki tek bir galaksiyi seçin. Aydınlık kare modelin inceleyeceği bölgedir. Kaydırıcıyla yakınlaştırabilir, kareyi sürükleyebilir veya ok tuşlarıyla taşıyabilirsiniz.
-3. İlk üç tahmini inceleyin. **10 türü gör** ile tüm puanları açın. **Yön** seçenekleri aynı görüntüyü dört açıdan değerlendirir. **Ortalama**, dört olasılık dağılımının aritmetik ortalamasını gösterir.
+2. Yeni yüklemelerde Seyir varsayılan olarak tüm fotoğrafı analiz eder. **Modelin gördüğü** ile bu alanı açın. **Kadraj** aracında **Merkez kadraja dön** seçeneğini kullanabilir veya **Tüm fotoğrafı analiz et** işaretini kaldırarak kendi alanınızı seçebilirsiniz. Her kadraj oturumdaki orijinal görüntüden hazırlanır.
+3. İlk üç tahmini inceleyin. **10 türü gör** ile tüm puanları açın. **Ortalama**, dört yöndeki model puanlarını birleştirir. İlk sıradaki tür yöne göre değiştiğinde sonuç ekranında bir uyarı görünür.
 4. **Sonucu indir** ile fotoğraflı bir HTML özeti veya tüm açıları içeren CSV alın. HTML dosyası çevrimdışı açılır.
 5. **Galaksi rehberi** üzerinden her türün katalogdaki bir örneğini inceleyin. **Kaydedilenler** ile seçtiğiniz koleksiyon fotoğraflarına dönün.
 
 ## Puanları yorumlama
 
-Seyir, galaksi olup olmadığını kontrol etmeden her görüntüyü on sınıftan birine atar. Puanlar modelin göreli tercihini gösterir. Yüksek puan tek başına bir türü doğrulamaz. Çözünürlük, renk ve kadraj sonucu etkiler. Katalog etiketi yalnızca DECaLS örnekleri için gösterilir.
+Seyir, galaksi olup olmadığını kontrol etmeden her görüntüyü on sınıftan birine atar. Puanlar modelin göreli tercihini gösterir. Yüksek puanlı tahminler de hatalı olabilir. Hubble ve kullanıcı fotoğraflarının çözünürlüğü, rengi ve kadrajı D4'ün eğitim verisinden farklı olabilir. Doğrulanmış katalog etiketleri DECaLS koleksiyonu örneklerinde gösterilir.
 
-Özgün DenseNet121 D4 modelinin ONNX sürümü, 2.661 test görüntüsünün tamamında Kaggle ile aynı sınıfı seçti. Test doğruluğu **%87,86**, Macro-F1 **%85,55**. Bu ölçümler 0° yönünde elde edildi.
+Özgün DenseNet121 D4 modelinin ONNX sürümü, 2.661 test görüntüsünün tamamında Kaggle ile aynı sınıfı seçti. Test doğruluğu **%87,86**, Macro-F1 **%85,55**. Bu ölçümler Galaxy10 DECaLS görüntülerinde merkez kadrajla ve 0° yönünde elde edildi. Kullanıcı yüklemelerindeki tam fotoğraf varsayılanını belirlemek için çubuklu ve çubuksuz spiralleri içeren ayrı bir kadraj karşılaştırması yapıldı.
 
 [Model, test kayıtları ve yeniden üretim](docs/model.md)
 
 ## Gizlilik
 
-Fotoğraflar analiz için Streamlit sunucusuna gönderilir. Yerel kurulumda sunucu kendi bilgisayarınızdır. Uygulama yüklenen fotoğrafları kalıcı olarak diske yazmaz. Son yüklemeyi **Fotoğrafı kaldır** ile silebilirsiniz. Yeni yükleme veya kadraj bir önceki yüklemenin yerini alır. Koleksiyon yer imleri yalnızca bu tarayıcıda saklanır. İndirdiğiniz HTML özetinde görüntünün bir önizlemesi bulunur.
+Fotoğraflar analiz için Streamlit sunucusuna gönderilir. Yerel kurulumda sunucu kendi bilgisayarınızdır. Uygulama yüklenen fotoğrafları kalıcı olarak diske yazmaz. Son fotoğraf kadrajı yeniden düzenleyebilmeniz için oturumda kalır. **Fotoğrafı kaldır** ile silebilirsiniz. Koleksiyon yer imleri yalnızca bu tarayıcıda saklanır. HTML özetinde modelin incelediği görüntü bulunur.
 
 ## Testler
 

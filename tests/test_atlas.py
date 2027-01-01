@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import json
 import unittest
@@ -6,7 +7,7 @@ from io import BytesIO
 import numpy as np
 from PIL import Image
 
-from inference import MODEL, analyze, input_tensor, new_session, read_image
+from inference import MODEL, analyze, crop_view, decode, input_tensor, new_session, predict, read_image
 from models_info import KAGGLE_SHA256, KAGGLE_SOURCE
 from study import DATA, GALLERY, study
 
@@ -99,6 +100,33 @@ class ModelTests(unittest.TestCase):
             buf = BytesIO()
             Image.new("RGB", (640, 400)).save(buf, format=fmt)
             self.assertEqual(read_image(buf.getvalue()).size, (256, 256))
+
+    def test_framing_uses_original_pixels(self):
+        original = Image.new("RGB", (640, 320), (200, 30, 0))
+        original.paste((20, 210, 0), (120, 0, 520, 320))
+        buf = BytesIO()
+        original.save(buf, format="PNG")
+        raw = buf.getvalue()
+        framed = analyze(self.session, raw, {"mode": "full"})
+        source = base64.b64decode(framed["src"].split(",")[1])
+        model_image = base64.b64decode(framed["model_src"].split(",")[1])
+        with Image.open(BytesIO(source)) as shown, Image.open(BytesIO(model_image)) as view:
+            self.assertEqual(shown.size, original.size)
+            self.assertEqual(view.size, (224, 224))
+            self.assertEqual(view.getpixel((10, 112)), (200, 30, 0))
+            self.assertEqual(view.getpixel((10, 5)), (0, 0, 0))
+            np.testing.assert_allclose(framed["scores"], predict(self.session, view))
+        self.assertEqual(crop_view(original, None).getpixel((2, 112)), (20, 210, 0))
+        crop = crop_view(original, {"mode": "crop", "x": .05, "y": .5, "zoom": 4})
+        self.assertEqual(crop.getpixel((112, 112)), (200, 30, 0))
+        with self.assertRaises(ValueError):
+            crop_view(original, {"mode": "crop", "x": .5, "y": .5, "zoom": 0})
+        self.assertEqual(crop_view(Image.new("RGB", (32000, 32)), {"mode": "full"}).size, (224, 224))
+
+    def test_transparent_pixels_have_black_background(self):
+        buf = BytesIO()
+        Image.new("RGBA", (32, 32), (255, 0, 255, 0)).save(buf, format="PNG")
+        self.assertEqual(decode(buf.getvalue()).getpixel((0, 0)), (0, 0, 0))
 
 
 if __name__ == "__main__":

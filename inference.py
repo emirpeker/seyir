@@ -1,5 +1,6 @@
 """DenseNet121 D4 inference on a cropped copy of the photograph."""
 import base64
+import math
 from io import BytesIO
 from pathlib import Path
 
@@ -29,7 +30,13 @@ def decode(raw):
                 raise ValueError("Görsel en az 32 × 32 piksel ve en fazla 16 megapiksel olmalı.")
             if getattr(source, "is_animated", False):
                 raise ValueError("Tek kareli bir galaksi görseli seç.")
-            image = ImageOps.exif_transpose(source).convert("RGB")
+            oriented = ImageOps.exif_transpose(source)
+            if "A" in oriented.getbands() or "transparency" in oriented.info:
+                foreground = oriented.convert("RGBA")
+                background = Image.new("RGBA", foreground.size, (0, 0, 0, 255))
+                image = Image.alpha_composite(background, foreground).convert("RGB")
+            else:
+                image = oriented.convert("RGB")
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError, SyntaxError) as exc:
         raise ValueError("Görüntü okunamadı. Geçerli bir JPG, PNG veya WebP dosyası seç.") from exc
     return image
@@ -39,14 +46,21 @@ def read_image(raw):
     return ImageOps.fit(decode(raw), (256, 256), method=Image.Resampling.LANCZOS)
 
 
-def input_tensor(image):
-    crop = image.crop((33, 33, 223, 223)).resize((224, 224), Image.Resampling.LANCZOS)
-    x = (np.asarray(crop, dtype=np.float32) / 255.0 - MEAN) / STD
+def model_view(square):
+    return square.crop((33, 33, 223, 223)).resize((224, 224), Image.Resampling.LANCZOS)
+
+
+def input_tensor(square):
+    return view_tensor(model_view(square))
+
+
+def view_tensor(view):
+    x = (np.asarray(view, dtype=np.float32) / 255.0 - MEAN) / STD
     return x.transpose(2, 0, 1)[None]
 
 
-def predict(session, image):
-    x = input_tensor(image)
+def predict(session, view):
+    x = view_tensor(view)
     scores = []
     for turn in range(4):
         batch = np.ascontiguousarray(np.rot90(x, turn, axes=(2, 3)))
@@ -57,11 +71,49 @@ def predict(session, image):
     return np.array(scores).tolist()
 
 
-def analyze(session, raw):
-    image = decode(raw)
-    square = ImageOps.fit(image, (256, 256), method=Image.Resampling.LANCZOS)
+def image_url(image, lossless=False):
     buf = BytesIO()
+    image.save(buf, format="WEBP", quality=90, lossless=lossless)
+    return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def crop_view(image, framing):
+    if framing is None:
+        square = ImageOps.fit(image, (256, 256), method=Image.Resampling.LANCZOS)
+        return model_view(square)
+    if not isinstance(framing, dict):
+        raise ValueError("Kadraj bilgisi okunamadı.")
+    if framing.get("mode") == "full":
+        scale = 224 / max(image.size)
+        size = tuple(max(1, round(edge * scale)) for edge in image.size)
+        scaled = image.resize(size, Image.Resampling.LANCZOS)
+        view = Image.new("RGB", (224, 224))
+        view.paste(scaled, ((224 - scaled.width) // 2, (224 - scaled.height) // 2))
+        return view
+    if framing.get("mode") != "crop":
+        raise ValueError("Kadraj bilgisi okunamadı.")
+    bounds = [framing.get(key) for key in ("x", "y", "zoom")]
+    if any(type(value) not in (float, int) for value in bounds):
+        raise ValueError("Kadraj bilgisi okunamadı.")
+    x, y, zoom = bounds
+    if not (0 <= x <= 1 and 0 <= y <= 1 and 1 <= zoom <= 4):
+        raise ValueError("Kadraj sınırların dışında.")
+    width, height = image.size
+    size = max(1, math.floor(min(width, height) / zoom))
+    left = min(width - size, max(0, round(x * width - size / 2)))
+    top = min(height - size, max(0, round(y * height - size / 2)))
+    square = image.resize((256, 256), Image.Resampling.LANCZOS,
+                          box=(left, top, left + size, top + size))
+    return model_view(square)
+
+
+def analyze(session, raw, framing=None):
+    image = decode(raw)
+    view = crop_view(image, framing)
     image.thumbnail((1440, 1440), Image.Resampling.LANCZOS)
-    image.save(buf, format="WEBP", quality=90)
-    return {"src": "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode(),
-            "scores": predict(session, square)}
+    return {
+        "src": image_url(image),
+        "model_src": image_url(view, lossless=True),
+        "framing": framing,
+        "scores": predict(session, view),
+    }

@@ -22,6 +22,32 @@ Her iki sütun da tek yönlü 0° testine aittir. ONNX modeli 2.661 görüntün�
 python -c "import numpy as np; from study import study; print(np.array(study()['matrix']))"
 ```
 
+## Kullanıcı fotoğraflarının değerlendirilmesi
+
+Özgün D4, testteki 307 çubuklu spiral örneğinin 276'sını doğru sınıflandırdı. Bu sınıftan 13 örneği gevşek kollu çubuksuz spiral olarak etiketledi. Modelin arayüzde gösterilen softmax puanları, özellikle eğitimden farklı teleskop veya görüntü işleme koşullarında sınıf doğruluğunu ölçmez.
+
+Merkez kadraj Kaggle ön işlemesini uygular. **Tüm fotoğraf** seçeneği en-boy oranını koruyarak görüntüyü 224 × 224 alana sığdırır ve boşluğu siyah doldurur. Yeni yüklemelerde tam fotoğraf ve 0° kullanılır. Galaxy10 DECaLS ve Hubble koleksiyon örnekleri merkez kadrajla açılır.
+
+### Kadraj karşılaştırması
+
+Ana örneklem, 30 çubuklu ve 30 çubuksuz spiralden oluşur. Etiketler [Galaxy Zoo 2'nin Hart ve ark. (2016) tablosundan](https://data.galaxyzoo.org/) alındı. Çubuk için en az 20 oy, disk, spiral ve kenardan görünmeme için en az %80 düzeltilmiş oy payı kullanıldı. Çubuk oy payı çubuklu grupta en az %85, çubuksuz grupta en fazla %15'ti. Özgün Galaxy Zoo 2 örneklerinden, r bandında Petrosian yarıçapı 8–24 yay saniyesi ve Petrosian parlaklığı en fazla 16,5 kadir olan nesneler seed 42 ile seçildi.
+
+Görüntüler [SDSS DR18 SkyServer](https://www.sdss4.org/dr17/imaging/jpg-images-on-skyserver/) ile 592 × 337 piksel olarak hazırlandı. Kısa kenar her galaksinin r bandındaki 90% Petrosian yarıçapının üç katına karşılık gelir. Kare denemesi aynı görüntülerin ortasından 337 × 337 piksel aldı. Altı ek ESA/Hubble fotoğrafında arşivde yayımlanan doğal en-boy oranı kullanıldı. Hubble alt kümesi, önceki NGC 1300 örneği dışarıda bırakılarak ayrı değerlendirildi.
+
+İlk sıradaki sınıf çubuklu için ID 5, çubuksuz için ID 6 veya 7 olduğunda tahmin doğru sayıldı. Diğer sınıflar hata olarak sayıldı.
+
+| Fotoğraflar | Merkez 0° | Tam fotoğraf 0° | Merkez 4 yön ort. | Tam fotoğraf 4 yön ort. |
+|---|---:|---:|---:|---:|
+| SDSS geniş · çubuklu | 11/30 | 25/30 | 12/30 | 27/30 |
+| SDSS geniş · çubuksuz | 27/30 | 29/30 | 29/30 | 29/30 |
+| SDSS geniş · toplam | 38/60 | **54/60** | 41/60 | **56/60** |
+| SDSS kare · aynı galaksiler | 39/60 | **47/60** | 41/60 | **48/60** |
+| ESA/Hubble · ek örnekler | **5/6** | 4/6 | 4/6 | 4/6 |
+
+Tam fotoğraf SDSS'nin geniş görüntülerinde 0°'de 16 hatayı düzeltti. Bu örneklem yüksek oy uyumuna sahip spirallerle sınırlıdır. Başka galaksi tiplerini kapsamaz ve Galaxy10 DECaLS ile nesne düzeyinde örtüşme kontrol edilmedi. Kare sonuçları aynı 60 galaksiyi tekrar kullanır. Hubble alt kümesi altı fotoğraftan oluşur.
+
+[Fotoğraf bazında sonuçlar ve kaynak bağlantıları](kadraj_karsilastirmasi.csv) her koşulun birinci sınıfını, model puanını, özgün görüntü bağlantısını ve dosya özetini içerir. `native` özgün en-boy oranı, `square` aynı SDSS görüntüsünden alınan kare, `avg` dört yön ortalamasıdır.
+
 ## Yeniden üretim
 
 - ImageNet-1K V1 başlangıç ağırlıkları, sabit seed 42. 12.415 eğitim, 2.660 doğrulama ve 2.661 test kaydı. İndeksler `data/split.npz` içindedir. Eğitim kodu sıralı üç dizinin özetlerini doğrular.
